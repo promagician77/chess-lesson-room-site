@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Lesson room</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body class="room">
+<header class="rbar">
+  <div>
+    <h1 id="title">Lesson room</h1>
+    <p id="names">Connecting…</p>
+  </div>
+  <div class="presence" aria-label="Who is in the room">
+    <span class="pp" data-role="coach"><i aria-hidden="true"></i><span class="nm">Coach</span> <span class="st">away</span></span>
+    <span class="pp" data-role="student"><i aria-hidden="true"></i><span class="nm">Student</span> <span class="st">away</span></span>
+  </div>
+</header>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<main class="layout">
+  <section class="board-col" aria-label="Board">
+    <div id="banner" class="banner" hidden></div>
+    <div id="board"></div>
+    <p id="turn" class="turn"></p>
+  </section>
+  <aside class="panel">
+    <p class="you">You are the <b id="you">…</b> in this lesson.</p>
+    <div class="row">
+      <a id="video" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>Join video call</a>
+      <button id="flip" class="btn" type="button">Flip board</button>
+    </div>
+
+    <section id="coach" class="card" hidden aria-labelledby="coach-h">
+      <h2 id="coach-h">Coach controls</h2>
+      <div class="row">
+        <button id="setup" class="btn" type="button">Set up position</button>
+        <button id="undo" class="btn" type="button">Take back</button>
+        <button id="reset" class="btn" type="button">Start position</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="lock"> Only the coach can move pieces</label>
+      <form id="videoForm" class="row" style="align-items:end">
+        <label class="field" style="flex:1 1 200px">Video call link <small>Zoom, Meet or any https link</small>
+          <input id="videoUrl" type="url" placeholder="https://" autocomplete="off"></label>
+        <button class="btn small" type="submit">Save link</button>
+      </form>
+    </section>
+
+    <section id="editor" class="card" hidden aria-labelledby="ed-h">
+      <h2 id="ed-h">Set up a position</h2>
+      <p class="note" style="margin:0 0 8px">Pick a piece, then tap squares. Tap a square again to clear it.</p>
+      <div id="palette" class="palette" role="group" aria-label="Pieces"></div>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <span style="font:600 14px var(--head)">To move</span>
+        <div class="seg" role="group" aria-label="Side to move"><button type="button" data-turn="w" aria-pressed="true">White</button><button type="button" data-turn="b" aria-pressed="false">Black</button></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="edStart" class="btn small" type="button">Start position</button>
+        <button id="edClear" class="btn small" type="button">Clear board</button>
+      </div>
+      <form id="fenForm" class="row" style="margin-top:10px;align-items:end">
+        <label class="field" style="flex:1 1 220px">Paste a FEN<input id="fen" type="text" autocomplete="off" spellcheck="false"></label>
+        <button class="btn small" type="submit">Load</button>
+      </form>
+      <p id="edMsg" class="note" role="status"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="edApply" class="btn primary" type="button">Show on both boards</button>
+        <button id="edCancel" class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <section class="moves card" aria-labelledby="mv-h">
+      <h2 id="mv-h">Moves</h2>
+      <ol id="moves"></ol>
+    </section>
+  </aside>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<p id="sr" class="sr-only" aria-live="polite"></p>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

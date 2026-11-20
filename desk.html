@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Lesson desk</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body class="desk-page">
+<header class="dbar">
+  <h1>Lesson desk</h1>
+  <div class="row" id="bar-actions" hidden>
+    <button id="refresh" class="btn small quiet" type="button">Refresh</button>
+    <button id="signout" class="btn small quiet" type="button">Sign out</button>
+  </div>
+</header>
+
+<main class="desk">
+  <section id="signin" class="card stack narrow-card" aria-labelledby="si-h">
+    <h2 id="si-h">Sign in</h2>
+    <form id="keyForm" class="stack">
+      <label class="field">Team key<input id="key" type="password" autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">Open desk</button>
+    </form>
+    <div id="demoBox" hidden>
+      <p class="note">Trying the demo? Open a private desk of your own. It starts empty and closes after 7 days.</p>
+      <button id="demoDesk" class="btn" type="button">Open a demo desk</button>
+    </div>
+    <p id="siErr" class="note bad" role="alert"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card" aria-labelledby="share-h">
+      <h2 id="share-h">Student request form</h2>
+      <p class="note">Share this link with students. Requests appear below.</p>
+      <div class="row linkrow"><input id="formLink" type="text" readonly aria-label="Request form link"><button class="btn small" type="button" data-copy="#formLink">Copy</button><a id="formOpen" class="btn small quiet" target="_blank" rel="noopener">Open</a></div>
+    </section>
+
+    <div class="cols">
+      <section aria-labelledby="rq-h">
+        <h2 id="rq-h">Requests <span id="rqCount" class="count"></span></h2>
+        <div id="requests" class="stack"></div>
+      </section>
+      <section aria-labelledby="rm-h">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 id="rm-h" style="margin:0">Lesson rooms</h2><button id="newRoom" class="btn small primary" type="button">New room</button></div>
+        <form id="roomForm" class="card stack" hidden>
+          <h3>New lesson room</h3>
+          <label class="field">Student name<input name="student" type="text" required></label>
+          <label class="field">Coach name<input name="coach" type="text" required></label>
+          <label class="field">Lesson title<input name="title" type="text" value="Chess lesson"></label>
+          <label class="field">Video call link<small>Zoom, Meet or any https link. Can be added later.</small><input name="video" type="url" placeholder="https://"></label>
+          <input name="requestId" type="hidden">
+          <p id="rfErr" class="note bad" role="alert"></p>
+          <div class="row"><button class="btn primary" type="submit">Create room</button><button id="rfCancel" class="btn" type="button">Cancel</button></div>
+        </form>
+        <div id="rooms" class="stack"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/desk.js"></script>
+</body>
+</html>

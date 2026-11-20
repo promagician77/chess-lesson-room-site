@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Request a chess lesson</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body class="form-page">
+<main class="narrow">
+  <h1>Request a one-on-one chess lesson</h1>
+  <p class="lede">Tell us a little about yourself. Our team will match you with a coach and send you a private lesson link.</p>
+  <form id="req" class="card stack" novalidate>
+    <label class="field">Your name<input name="name" type="text" autocomplete="name" required></label>
+    <label class="field">Email<small>We send your lesson link here.</small><input name="email" type="email" autocomplete="email" required></label>
+    <label class="field">Level
+      <select name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Not sure</option></select></label>
+    <label class="field">Time zone<input name="timezone" type="text" autocomplete="off"></label>
+    <label class="field">Times that suit you<small>For example: weekday evenings, Saturday mornings</small><input name="times" type="text"></label>
+    <label class="field">What would you like to work on?<textarea name="goals"></textarea></label>
+    <p id="err" class="note bad" role="alert"></p>
+    <button class="btn primary" type="submit">Send request</button>
+  </form>
+  <div id="done" class="card" hidden tabindex="-1">
+    <h2>Request sent</h2>
+    <p>Thanks. We'll email you once a coach is assigned, with a link to your private lesson room.</p>
+  </div>
+</main>
+<script type="module">
+const server = ((window.CHESS_CONFIG && window.CHESS_CONFIG.server) || '').replace(/\/$/, '');
+const desk = new URLSearchParams(location.search).get('desk') || 'main';
+const form = document.getElementById('req');
+try { form.timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  const data = Object.fromEntries(new FormData(form));
+  if (!data.name.trim()) { err.textContent = 'Please add your name.'; return form.name.focus(); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) { err.textContent = 'Please add an email address we can reach you at.'; return form.email.focus(); }
+  err.textContent = '';
+  const btn = form.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(`${server || location.origin}/api/requests?desk=${encodeURIComponent(desk)}`, { method: 'POST', body: JSON.stringify(data), headers: { 'content-type': 'application/json' } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'not sent');
+    form.hidden = true;
+    const done = document.getElementById('done');
+    done.hidden = false; done.focus();
+  } catch (x) {
+    err.textContent = 'Your request was not sent (' + x.message + '). Please try again.';
+    btn.disabled = false; btn.textContent = 'Send request';
+  }
+});
+</script>
+</body>
+</html>

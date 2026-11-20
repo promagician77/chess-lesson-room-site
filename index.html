@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lesson room: live two-device demo</title>
+<meta name="description" content="A private chess lesson room with a shared board that stays in step on two devices.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body class="site">
+<a class="skip" href="#try">Skip to the demo</a>
+<header class="top">
+  <a class="mark" href="#try"><img src="favicon.svg" alt="" width="30" height="30"> Lesson room</a>
+  <nav aria-label="Sections"><a href="#measured">Measured</a><a href="#drop">Dropped connections</a><a href="#coach">Coach controls</a><a href="#team">Team side</a></nav>
+</header>
+<main>
+<section id="try" class="hero" aria-labelledby="hero-h">
+  <div class="intro">
+    <h1 id="hero-h">One private room. Two devices. The same board.</h1>
+    <p class="lede">The two phones here are separate pages, each connected to the lesson room the way a student’s phone and a coach’s laptop would be.</p>
+    <ol class="steps">
+      <li>Move a piece on either phone. It appears on the other.</li>
+      <li>Press <b>Lock screen</b> under one phone, play a few moves on the other, then press <b>Wake up</b>. It catches up and says how many moves it missed.</li>
+      <li id="phone-step" hidden>Join from your own phone: scan the code, then move there.
+        <div class="qrbox"><div id="qr" class="qr"></div>
+          <div class="stack-sm"><a id="open-student" class="btn small" target="_blank" rel="noopener">Open student view</a><button id="copy-student" class="btn small" type="button">Copy student link</button><a id="open-coach" class="btn small quiet" target="_blank" rel="noopener">Open coach view</a></div></div></li>
+    </ol>
+    <p id="server-line" class="server-line" role="status">Checking the room server…</p>
+    <button id="new-room" class="btn small quiet" type="button">Start a fresh room</button>
+  </div>
+  <div class="phones">
+    <figure class="phone">
+      <div class="bezel"><iframe id="f-student" title="Student’s phone" loading="eager"></iframe></div>
+      <figcaption><span class="who"><b>Sam</b>, student</span><span class="chip" id="st-student" data-s="connecting">Connecting</span><button id="lock-student" class="btn small" type="button" aria-pressed="false">Lock screen</button></figcaption>
+    </figure>
+    <figure class="phone">
+      <div class="bezel"><iframe id="f-coach" title="Coach’s phone" loading="eager"></iframe></div>
+      <figcaption><span class="who"><b>Mira</b>, coach</span><span class="chip" id="st-coach" data-s="connecting">Connecting</span><button id="lock-coach" class="btn small" type="button" aria-pressed="false">Lock screen</button></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="measured" class="band" aria-labelledby="m-h">
+  <h2 id="m-h">Measured on two emulated phones</h2>
+  <p class="sub">An iPhone 13 and a Pixel 7 profile in Chromium 153.0.8010.12, driven by real taps, against this room server running on Cloudflare’s workerd runtime. A small proxy in front of each phone added delay and cut connections on purpose.</p>
+  <table class="measured"><thead><tr><th scope="col">What was tried</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">Moves played by tapping, alternating between the two phones</th><td>220 of 220: both boards matched the room server after every move.</td></tr><tr><th scope="row">Time for a move to show on the other phone (median)</th><td>55 ms on one machine. 155 ms with 100 ms of network round trip added, 354 ms with 300 ms added.</td></tr><tr><th scope="row">Coach’s phone loses signal while the student plays 1 to 3 moves</th><td>20 of 20 caught up, a median 316 ms after the signal came back. 20 of 20 said exactly how many moves were missed.</td></tr><tr><th scope="row">Screen locked: page paused and its connection closed while 2 moves are played</th><td>10 of 10 caught up, a median 53 ms after waking.</td></tr><tr><th scope="row">Silent drop: data stops flowing but nothing reports a closed connection</th><td>Noticed within 8.0 s. 4 of 4 caught up once the network returned.</td></tr><tr><th scope="row">WebSocket stuck after waking (the Safari bug, reproduced)</th><td>Moved to the backup line in 67 ms. 6 of 6 moves from the stuck phone went through; the other phone’s moves showed within 1.3 s. Back on WebSocket 845 ms after the stall cleared.</td></tr><tr><th scope="row">Both phones move at the same moment</th><td>30 of 30: exactly one move accepted, both boards equal, and the other phone was told its move did not go through.</td></tr><tr><th scope="row">Room server restarted mid-lesson</th><td>3 of 3 kept the position. Both phones were back a median 129 ms after the server returned.</td></tr><tr><th scope="row">Refused by the room server</th><td>100 of 100 illegal moves, 40 of 40 coach controls sent from the student’s link, 20 of 20 wrong or altered links, 10 of 10 student moves while the coach had locked the board.</td></tr><tr><th scope="row">Coach sets up a position by tapping pieces onto the board</th><td>On the student’s board 62 ms after pressing the button. Meanwhile the student saw “The coach is setting up a position…”. A position missing a king could not be sent.</td></tr><tr><th scope="row">Automated tests</th><td>25 of 25 pass (room rules and the room server). 21 of 21 deliberately planted bugs were caught by them.</td></tr></tbody></table>
+  <p class="fine">Not measured: real iPhones and Android phones, real mobile networks, Cloudflare’s hosted servers, and many lessons at once. The README lists every limit.</p>
+</section>
+
+<section id="drop" class="band" aria-labelledby="d-h">
+  <h2 id="d-h">What happens when a phone drops out</h2>
+  <p class="sub">Phones close live connections when the screen locks or the browser goes to the background. Safari on iOS 26 can also leave a new connection stuck after waking (WebKit bug 308073, still open). So the room never assumes a device saw every move.</p>
+  <ol class="flow">
+    <li><h3>The connection drops</h3><p>The board dims and says it is reconnecting, so nobody moves on a board that cannot send.</p></li>
+    <li><h3>The lesson goes on</h3><p>The other device keeps playing. The room server holds the only true copy of the board.</p></li>
+    <li><h3>The phone wakes</h3><p>It checks at once instead of waiting, and asks for the position over plain HTTP while the live connection reopens.</p></li>
+    <li><h3>It gets the whole position</h3><p>Not just the missed moves, so it cannot drift. It says “Caught up on 3 moves”. If the live connection stays stuck, moves keep going over HTTP.</p></li>
+  </ol>
+</section>
+
+<section id="coach" class="band split" aria-labelledby="c-h">
+  <div>
+    <h2 id="c-h">Coach controls</h2>
+    <ul class="ticks">
+      <li>Set up any position: tap pieces onto the board or paste a FEN. The student sees “The coach is setting up a position…” until it lands on both boards.</li>
+      <li>Positions that cannot be played, such as a missing king, are caught before they are sent.</li>
+      <li>Take back the last move, or return to the start position (tap twice, so it cannot happen by accident).</li>
+      <li>Lock the board so only the coach moves pieces while explaining.</li>
+      <li>Add or change the video call link. It shows as a <b>Join video call</b> button for both.</li>
+    </ul>
+  </div>
+  <figure class="shot"><img src="img/coach-setup.jpg" width="390" height="844" alt="Coach view on a phone with the position editor open: piece palette, side to move and a Show on both boards button"></figure>
+</section>
+
+<section id="team" class="band split" aria-labelledby="t-h">
+  <div>
+    <h2 id="t-h">The team side</h2>
+    <p>Students fill in a short request form. Your team sees each request on the desk, creates a private room from it, and copies the student and coach links or shows a QR code. Each link opens only its own room, in its own role.</p>
+    <p><a class="btn" href="desk.html">Open the desk</a></p>
+    <p class="fine">On this demo the desk offers a private demo desk of your own, with its own request form link.</p>
+  </div>
+  <figure class="shot wide"><img src="img/desk.jpg" width="1200" height="760" alt="Lesson desk with a student request and a lesson room with copy-link buttons and a QR code"></figure>
+</section>
+
+<section class="band" aria-labelledby="h-h">
+  <h2 id="h-h">Built to hand over</h2>
+  <ul class="ticks">
+    <li>Runs on your own Cloudflare account. One Worker serves the pages; each lesson room is a Durable Object that keeps the board. One command deploys it.</li>
+    <li>Source code, a setup guide, and the tests behind every number on this page, so they can be rerun after any change.</li>
+    <li>Audio and video stay on the link you already use.</li>
+  </ul>
+</section>
+</main>
+<footer class="foot">Prepared by Santiago</footer>
+<script type="module" src="js/demo.js"></script>
+</body>
+</html>
